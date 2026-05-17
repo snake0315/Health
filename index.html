@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="健康記錄">
+<meta name="theme-color" content="#10b981">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<title>健康記錄</title>
+</head>
+<body>
+
+<header class="app-header">
+  <button class="date-nav" id="prevDay" aria-label="前一天">‹</button>
+  <input type="date" id="datePicker" class="date-picker">
+  <button class="date-nav" id="nextDay" aria-label="後一天">›</button>
+  <button class="today-btn" id="todayBtn">今日</button>
+</header>
+
+<main id="content">
+
+  <section id="tab-meals" class="tab-content">
+    <div class="targets-grid" id="targetsGrid"></div>
+
+    <div class="meal-slot">
+      <div class="meal-header">
+        <h3>🌅 早餐 <span class="meal-kcal" id="kcal-breakfast"></span></h3>
+        <button class="add-btn" data-slot="breakfast" aria-label="新增早餐">＋</button>
+      </div>
+      <ul class="meal-items" data-slot="breakfast"></ul>
+    </div>
+
+    <div class="meal-slot">
+      <div class="meal-header">
+        <h3>☀️ 午餐 <span class="meal-kcal" id="kcal-lunch"></span></h3>
+        <button class="add-btn" data-slot="lunch" aria-label="新增午餐">＋</button>
+      </div>
+      <ul class="meal-items" data-slot="lunch"></ul>
+    </div>
+
+    <div class="meal-slot">
+      <div class="meal-header">
+        <h3>🌙 晚餐 <span class="meal-kcal" id="kcal-dinner"></span></h3>
+        <button class="add-btn" data-slot="dinner" aria-label="新增晚餐">＋</button>
+      </div>
+      <ul class="meal-items" data-slot="dinner"></ul>
+    </div>
+
+    <div class="meal-slot">
+      <div class="meal-header">
+        <h3>🍎 點心 / 其他 <span class="meal-kcal" id="kcal-other"></span></h3>
+        <button class="add-btn" data-slot="other" aria-label="新增點心">＋</button>
+      </div>
+      <ul class="meal-items" data-slot="other"></ul>
+    </div>
+  </section>
+
+  <section id="tab-water" class="tab-content hidden">
+    <div class="water-display">
+      <div class="water-ring">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="90" class="water-ring-bg"/>
+          <circle cx="100" cy="100" r="90" class="water-ring-fill" id="waterRingFill"/>
+        </svg>
+        <div class="water-text">
+          <div class="water-amount" id="waterAmount">0</div>
+          <div class="water-unit">/ 2000 ml</div>
+        </div>
+      </div>
+    </div>
+    <div class="water-buttons">
+      <button class="water-add" data-amount="100">＋100</button>
+      <button class="water-add" data-amount="250">＋250</button>
+      <button class="water-add" data-amount="500">＋500</button>
+    </div>
+    <button class="water-reset" id="waterReset">重設今日喝水量</button>
+  </section>
+
+  <section id="tab-habits" class="tab-content hidden">
+    <h2 class="section-title">每日習慣</h2>
+    <ul class="habit-list" id="dailyHabits"></ul>
+
+    <h2 class="section-title">每週習慣</h2>
+    <div class="week-label" id="weekLabel"></div>
+    <ul class="habit-list" id="weeklyHabits"></ul>
+  </section>
+
+  <section id="tab-settings" class="tab-content hidden">
+    <h2 class="section-title">資料管理</h2>
+    <button class="settings-btn" id="exportBtn">📤 匯出備份 (JSON)</button>
+    <label class="settings-btn">
+      📥 匯入備份
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </label>
+    <button class="settings-btn danger" id="clearBtn">🗑️ 清除所有資料</button>
+
+    <h2 class="section-title">關於</h2>
+    <div class="about">
+      <p>記錄飲食、喝水、習慣</p>
+      <p>資料只儲存在這台裝置的 Safari 中</p>
+      <p>建議每週匯出一次備份檔</p>
+      <p style="margin-top:12px;font-size:11px">v1.0</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" data-tab="meals">🍱<span>飲食</span></button>
+  <button class="tab-btn" data-tab="water">💧<span>喝水</span></button>
+  <button class="tab-btn" data-tab="habits">✅<span>習慣</span></button>
+  <button class="tab-btn" data-tab="settings">⚙️<span>設定</span></button>
+</nav>
+
+<div class="modal hidden" id="foodModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">選擇食物</h3>
+      <button class="modal-close" id="modalClose" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-modal-tab="preset">常見食物</button>
+      <button class="modal-tab" data-modal-tab="custom">自訂</button>
+    </div>
+    <div class="modal-body">
+      <div id="presetList" class="preset-list"></div>
+      <form id="customForm" class="custom-form hidden" autocomplete="off">
+        <input type="text" name="name" placeholder="食物名稱 (例: 蘋果 1顆)" required>
+        <div class="form-row"><label>卡路里 (kcal)</label><input type="number" inputmode="decimal" name="kcal" min="0" step="any" required></div>
+        <div class="form-row"><label>蛋白質 (g)</label><input type="number" inputmode="decimal" name="protein" min="0" step="any" value="0"></div>
+        <div class="form-row"><label>碳水 (g)</label><input type="number" inputmode="decimal" name="carbs" min="0" step="any" value="0"></div>
+        <div class="form-row"><label>脂肪 (g)</label><input type="number" inputmode="decimal" name="fat" min="0" step="any" value="0"></div>
+        <div class="form-row"><label>纖維 (g)</label><input type="number" inputmode="decimal" name="fiber" min="0" step="any" value="0"></div>
+        <div class="form-row"><label>添加糖 (g)</label><input type="number" inputmode="decimal" name="sugar" min="0" step="any" value="0"></div>
+        <div class="form-row"><label>鉀 (mg)</label><input type="number" inputmode="decimal" name="potassium" min="0" step="any" value="0"></div>
+        <div class="form-row"><label>鈉 (mg)</label><input type="number" inputmode="decimal" name="sodium" min="0" step="any" value="0"></div>
+        <button type="submit" class="primary-btn">新增到餐次</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

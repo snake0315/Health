@@ -1,0 +1,19 @@
+{
+  "name": "健康記錄",
+  "short_name": "健康記錄",
+  "description": "飲食、喝水、習慣每日追蹤",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f2f7",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
